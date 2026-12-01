@@ -1,12 +1,13 @@
 package org.polyfrost.damagetint.test;
 
-import net.minecraft.server.Bootstrap;
-//? if > 1.8.9
+//? if > 1.8.9 {
 import net.minecraft.SharedConstants;
-//? if = 1.8.9 {
-//import net.fabricmc.loader.api.FabricLoader;
-//import net.ornithemc.osl.entrypoints.api.ModInitializer;
-//?}
+import net.minecraft.server.Bootstrap;
+//?} else {
+/*import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.Bootstrap;
+import net.ornithemc.osl.entrypoints.api.ModInitializer;
+*///?}
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;

@@ -35,7 +35,7 @@ public final class DamageVariantTracker {
     /*public static void record(LivingEntity entity) {
         DamageVariantHolder holder = (DamageVariantHolder) entity;
         holder.damageTint$setVariant(isBlocking(entity) ? DamageVariant.BLOCK : DamageVariant.OTHER);
-        holder.damageTint$setHurtTick(entity.tickCount);
+        holder.damageTint$setHurtTick(entity.ticks);
     }
 
     // isSwordBlocking reads itemInUse, which RemoteClientPlayerEntity only rebuilds once a tick and
@@ -57,6 +57,7 @@ public final class DamageVariantTracker {
     public static void recordCrit(LivingEntity entity) {
         DamageVariantHolder holder = (DamageVariantHolder) entity;
         DamageVariant variant = holder.damageTint$getVariant();
+        //~ if = 1.8.9 'tickCount' -> 'ticks'
         if (variant == null || entity.tickCount - holder.damageTint$getHurtTick() > CRIT_WINDOW_TICKS) {
             return;
         }
