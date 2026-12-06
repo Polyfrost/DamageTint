@@ -1,3 +1,6 @@
+## Unreleased changes
+- Updated to OneConfig 1.11.0
+
 ## 3.7.4
 - Updated to OneConfig 1.8.0
 
