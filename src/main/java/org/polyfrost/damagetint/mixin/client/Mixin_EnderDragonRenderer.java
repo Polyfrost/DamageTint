@@ -52,15 +52,7 @@ public class Mixin_EnderDragonRenderer {
     private int damageTint$getOverlayCoords(int original, EnderDragonRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         return damageTint$overlayCoords(original, state);
     }
-    //?} elif >= 1.21.4 {
-    /*@ModifyExpressionValue(
-            method = "render(Lnet/minecraft/client/renderer/entity/state/EnderDragonRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/OverlayTexture;pack(FZ)I")
-    )
-    private int damageTint$getOverlayCoords(int original, EnderDragonRenderState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        return damageTint$overlayCoords(original, state);
-    }
-    *///?} elif >1.8.9 {
+    //?} elif >1.8.9 {
     /*@ModifyExpressionValue(
             method = "render(Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/OverlayTexture;pack(FZ)I")
