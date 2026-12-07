@@ -2,20 +2,63 @@ package org.polyfrost.damagetint.mixin.client;
 
 //? if >1.8.9 {
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.polyfrost.damagetint.client.utils.OverlayModifier;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+//? if >=26.4-alpha {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.function.IntUnaryOperator;
+*///?} else {
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
+//?}
 
 @Mixin(OverlayTexture.class)
 public class Mixin_ModifyTintColor implements OverlayModifier {
 
+    //? if >=26.4-alpha {
+    /*// vanilla frees its CPU copy after the upload, so DamageTint keeps its own to edit
+    @Unique
+    private NativeImage damageTint$pixels;
+
+    @Unique
+    private GpuTexture damageTint$texture;
+
+    @WrapOperation(
+            method = "<init>",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/NativeImage;writeToGpuTexture(Lcom/mojang/renderpearl/api/commands/CommandEncoder;Lcom/mojang/renderpearl/api/textures/GpuTexture;)V")
+    )
+    private void damageTint$keepPixels(NativeImage pixels, CommandEncoder encoder, GpuTexture texture, Operation<Void> original) {
+        original.call(pixels, encoder, texture);
+        damageTint$pixels = pixels.mappedCopy(IntUnaryOperator.identity());
+        damageTint$texture = texture;
+    }
+
+    // vanilla closes the texture once its view exists, after which writes to it are rejected
+    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/textures/GpuTexture;close()V"))
+    private void damageTint$keepTextureOpen(GpuTexture texture, Operation<Void> original) {
+    }
+
+    @Inject(method = "close", at = @At("TAIL"))
+    private void damageTint$close(CallbackInfo ci) {
+        damageTint$texture.close();
+        damageTint$pixels.close();
+    }
+    *///?} else {
     @Shadow
     @Final
     private DynamicTexture texture;
+    //?}
 
     // Per-pixel snapshot of the top half before DamageTint wrote it, or null when DamageTint has not tinted
     @Unique
@@ -42,7 +85,7 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
         damageTint$original = null;
         damageTint$written = null;
 
-        this.texture.upload();
+        damageTint$upload();
     }
 
     @Override
@@ -81,7 +124,7 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
             }
         }
 
-        this.texture.upload();
+        damageTint$upload();
     }
 
     // A pixel whose colour another mod changed is kept whole. If only its alpha changed, the original colour comes back
@@ -95,7 +138,17 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
     }
 
     @Unique
+    private void damageTint$upload() {
+        //? if >=26.4-alpha {
+        /*damageTint$pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), damageTint$texture);
+        *///?} else {
+        this.texture.upload();
+        //?}
+    }
+
+    @Unique
     private NativeImage damageTint$image() {
+        //~ if >=26.4-alpha 'this.texture.getPixels()' -> 'damageTint$pixels'
         NativeImage image = this.texture.getPixels();
         if (image == null) {
             throw new IllegalStateException("Overlay texture's image is null");
