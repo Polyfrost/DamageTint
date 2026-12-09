@@ -7,7 +7,7 @@ import org.polyfrost.damagetint.client.utils.OverlayModifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 //? if >=26.4 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
@@ -17,17 +17,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.function.IntUnaryOperator;
-*///?} else {
-import net.minecraft.client.renderer.texture.DynamicTexture;
+//?} else {
+/*import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
-//?}
+*///?}
 
 @Mixin(OverlayTexture.class)
 public class Mixin_ModifyTintColor implements OverlayModifier {
 
     //? if >=26.4 {
-    /*// vanilla frees its CPU copy after the upload, so DamageTint keeps its own to edit
+    // vanilla frees its CPU copy after the upload, so DamageTint keeps its own to edit
     @Unique
     private NativeImage damageTint$pixels;
 
@@ -54,11 +54,11 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
         damageTint$texture.close();
         damageTint$pixels.close();
     }
-    *///?} else {
-    @Shadow
+    //?} else {
+    /*@Shadow
     @Final
     private DynamicTexture texture;
-    //?}
+    *///?}
 
     // Per-pixel snapshot of the top half before DamageTint wrote it, or null when DamageTint has not tinted
     @Unique
@@ -140,16 +140,16 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
     @Unique
     private void damageTint$upload() {
         //? if >=26.4 {
-        /*damageTint$pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), damageTint$texture);
-        *///?} else {
-        this.texture.upload();
-        //?}
+        damageTint$pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), damageTint$texture);
+        //?} else {
+        /*this.texture.upload();
+        *///?}
     }
 
     @Unique
     private NativeImage damageTint$image() {
         //~ if >=26.4 'this.texture.getPixels()' -> 'damageTint$pixels'
-        NativeImage image = this.texture.getPixels();
+        NativeImage image = damageTint$pixels;
         if (image == null) {
             throw new IllegalStateException("Overlay texture's image is null");
         }
