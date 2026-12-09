@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.polyfrost.damagetint.client.utils.OverlayModifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-//? if >=26.4-alpha {
+//? if >=26.4 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.Shadow;
 @Mixin(OverlayTexture.class)
 public class Mixin_ModifyTintColor implements OverlayModifier {
 
-    //? if >=26.4-alpha {
+    //? if >=26.4 {
     /*// vanilla frees its CPU copy after the upload, so DamageTint keeps its own to edit
     @Unique
     private NativeImage damageTint$pixels;
@@ -139,7 +139,7 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
 
     @Unique
     private void damageTint$upload() {
-        //? if >=26.4-alpha {
+        //? if >=26.4 {
         /*damageTint$pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), damageTint$texture);
         *///?} else {
         this.texture.upload();
@@ -148,7 +148,7 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
 
     @Unique
     private NativeImage damageTint$image() {
-        //~ if >=26.4-alpha 'this.texture.getPixels()' -> 'damageTint$pixels'
+        //~ if >=26.4 'this.texture.getPixels()' -> 'damageTint$pixels'
         NativeImage image = this.texture.getPixels();
         if (image == null) {
             throw new IllegalStateException("Overlay texture's image is null");
