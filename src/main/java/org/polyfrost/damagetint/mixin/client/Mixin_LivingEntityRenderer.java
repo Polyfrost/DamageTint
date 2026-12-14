@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if =1.8.9 {
-/*import org.polyfrost.damagetint.client.DamageTintConfig;
+/*import org.polyfrost.damagetint.client.utils.TintColor;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -56,28 +56,15 @@ public class Mixin_LivingEntityRenderer {
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glTexEnv(IILjava/nio/FloatBuffer;)V")
     )
     private void damageTint$modifyTint(LivingEntity entity, float tickDelta, boolean alwaysRender, CallbackInfoReturnable<Boolean> cir) {
-        if (!DamageTintConfig.enabled || entity.hurtTime == 0 && entity.deathTime == 0) {
+        float[] tint = TintColor.of(entity);
+        if (tint == null) {
             return;
         }
 
-        int argb = DamageTintConfig.colorFor(DamageVariantTracker.get(entity)).getArgb();
-        float alpha = (argb >>> 24) / 255.0f;
-        float r = (argb >> 16 & 0xFF) / 255.0f;
-        float g = (argb >> 8 & 0xFF) / 255.0f;
-        float b = (argb & 0xFF) / 255.0f;
-
-        if (DamageTintConfig.fade) {
-            if (entity.deathTime > 0 && DamageTintConfig.fadeDeath) {
-                alpha *= Math.clamp(1.0f - entity.deathTime / DamageTintConfig.fadeDuration, 0.0f, 1.0f);
-            } else if (entity.deathTime == 0) {
-                alpha *= Math.clamp(entity.hurtTime / DamageTintConfig.fadeDuration, 0.0f, 1.0f);
-            }
-        }
-
-        this.tintBuffer.put(0, r);
-        this.tintBuffer.put(1, g);
-        this.tintBuffer.put(2, b);
-        this.tintBuffer.put(3, alpha);
+        this.tintBuffer.put(0, tint[0]);
+        this.tintBuffer.put(1, tint[1]);
+        this.tintBuffer.put(2, tint[2]);
+        this.tintBuffer.put(3, tint[3]);
     }
     *///?}
 

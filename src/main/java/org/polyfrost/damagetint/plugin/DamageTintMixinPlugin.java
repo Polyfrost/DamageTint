@@ -19,6 +19,10 @@ public class DamageTintMixinPlugin implements IMixinConfigPlugin {
         //? if >=1.21.4 {
         mixins.add("client.Mixin_EntityRenderState");
         //?}
+        //? if =1.8.9 {
+        /*mixins.add("client.Mixin_CeraLivingEntityRenderer");
+        mixins.add("client.Mixin_CeraShaderState");
+        *///?}
         return mixins;
     }
 
