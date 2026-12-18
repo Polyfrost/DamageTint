@@ -20,7 +20,7 @@ import java.util.Arrays;
 
 public class DamageTintConfig extends Config {
 
-    @Switch(title = "Enable Damage Tint")
+    @Switch(title = "Enabled")
     public static boolean enabled = true;
 
     private static final int defaultColor = 0x4DFF0000;
@@ -72,7 +72,7 @@ public class DamageTintConfig extends Config {
     @Switch(title = "Fade Out Damage Tint")
     public static boolean fade = false;
 
-    @Slider(title = "Fade Duration (ticks)", min = 1, max = 10, step = 1)
+    @Slider(title = "Fade Duration (ticks, 20 = 1 second)", min = 1, max = 10, step = 1)
     public static float fadeDuration = 10;
 
     @Switch(title = "Fade Out Dead Entities")
