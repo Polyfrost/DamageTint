@@ -19,7 +19,7 @@ public final class OverlayCoords {
 
     public static int of(int original, boolean hasRedOverlay, float strength, DamageVariant variant) {
         boolean separateColors = DamageTintConfig.DamageTypeColors.enabled;
-        if (!DamageTintConfig.enabled || !hasRedOverlay || strength >= 1.0f && !separateColors) {
+        if (!DamageTintConfig.enabled || !hasRedOverlay || (strength >= 1.0f && !separateColors)) {
             return original;
         }
 
@@ -39,7 +39,7 @@ public final class OverlayCoords {
         for (int i = 0; i < FADE_TEXELS; i++) {
             int argb = colors[i / steps];
             float strength = 1.0f - i % steps / (steps - 1.0f);
-            texels[skipVanillaRow(i)] = Math.round((argb >>> 24) * strength) << 24 | argb & 0xFFFFFF;
+            texels[skipVanillaRow(i)] = Math.round((argb >>> 24) * strength) << 24 | (argb & 0xFFFFFF);
         }
         return texels;
     }

@@ -20,7 +20,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Slider;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch;
 import org.polyfrost.oneconfig.api.config.v1.serialize.adapter.impl.PolyColorAdapter;
 
-public class DamageTintConfig extends Config {
+public final class DamageTintConfig extends Config {
 
     @Switch(title = "Enable Damage Tint")
     public static boolean enabled = true;
@@ -105,13 +105,15 @@ public class DamageTintConfig extends Config {
 
     public static final DamageTintConfig INSTANCE = new DamageTintConfig();
 
+    // OneConfig v1 options are static fields, and this singleton's constructor migrates the legacy color into one
+    @SuppressWarnings("StaticAssignmentInConstructor")
     public DamageTintConfig() {
         super("damagetint.json", "/assets/damagetint/damagetint_dark.svg", DamageTintConstants.NAME, Category.QOL);
 
         Tree oldConfig = ConfigManager.active().load(id);
         Object oldRaw = oldConfig == null || oldConfig.getProp("color") == null ? null : oldConfig.getProp("color").get();
         PolyColor oldColor = oldRaw == null ? null
-                : oldRaw instanceof PolyColor ? (PolyColor) oldRaw
+                : oldRaw instanceof PolyColor color ? color
                 : new PolyColorAdapter().deserialize(oldRaw);
 
         for (String option : new String[]{"enabled", "colorV2", "blendMode",

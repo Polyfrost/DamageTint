@@ -115,7 +115,7 @@ public final class DamageVariantTracker {
             return DamageVariant.RANGED;
         }
 
-        if (direct instanceof LivingEntity && direct == source.getEntity()) {
+        if (direct instanceof LivingEntity && direct.equals(source.getEntity())) {
             return DamageVariant.MELEE;
         }
 

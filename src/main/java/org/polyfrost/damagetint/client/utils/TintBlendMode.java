@@ -29,6 +29,6 @@ public enum TintBlendMode {
 
     public int encode(int argb) {
         int code = ordinal();
-        return argb & ~0x30303 | 0x20000 | (code >> 2 & 3) << 8 | code & 3;
+        return (argb & ~0x30303) | 0x20000 | ((code >> 2 & 3) << 8) | (code & 3);
     }
 }

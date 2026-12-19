@@ -39,7 +39,10 @@ public class DamageTintClient {
         //? if >1.8.9 {
         // Checked per frame, not at construction, so a mod that builds and customizes its own overlay is tinted after its edits
         OverlayTexture overlay = Minecraft.getInstance().gameRenderer.overlayTexture();
-        if (overlay != tintedOverlay) {
+        // identity, not equality: a rebuilt overlay is a new instance that still needs tinting
+        @SuppressWarnings("ReferenceEquality")
+        boolean rebuilt = overlay != tintedOverlay;
+        if (rebuilt) {
             tintedOverlay = overlay;
             DamageTintConfig.applyOverlayColors((OverlayModifier) overlay);
         }

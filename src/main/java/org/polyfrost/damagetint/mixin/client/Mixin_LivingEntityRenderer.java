@@ -40,18 +40,18 @@ public class Mixin_LivingEntityRenderer {
 
     //? if >=1.21.4 {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("HEAD"))
-    private void onExtractRenderState(LivingEntity entity, LivingEntityRenderState state, float partialTick, CallbackInfo ci) {
+    private void damageTint$extractRenderState(LivingEntity entity, LivingEntityRenderState state, float partialTick, CallbackInfo ci) {
         ((DamageTintRenderState) state).damageTint$extract(entity, partialTick);
     }
 
     @ModifyReturnValue(method = "getOverlayCoords", at = @At("RETURN"))
-    private static int onGetOverlayCoords(int original, LivingEntityRenderState state) {
+    private static int damageTint$getOverlayCoords(int original, LivingEntityRenderState state) {
         DamageTintRenderState data = (DamageTintRenderState) state;
         return OverlayCoords.of(original, state.hasRedOverlay, data.damageTint$getStrength(), data.damageTint$getVariant());
     }
     //?} elif >1.8.9 {
     /*@ModifyReturnValue(method = "getOverlayCoords", at = @At("RETURN"))
-    private static int onGetOverlayCoords(int original, LivingEntity entity) {
+    private static int damageTint$getOverlayCoords(int original, LivingEntity entity) {
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         return OverlayCoords.of(original, entity.hurtTime > 0 || entity.deathTime > 0, TintFade.strength(entity, partialTick), DamageVariantTracker.get(entity));
     }
@@ -64,7 +64,7 @@ public class Mixin_LivingEntityRenderer {
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glTexEnv(IILjava/nio/FloatBuffer;)V")
     )
     private void damageTint$modifyTint(LivingEntity entity, float tickDelta, boolean alwaysRender, CallbackInfoReturnable<Boolean> cir) {
-        if (!DamageTintConfig.enabled || entity.hurtTime == 0 && entity.deathTime == 0) {
+        if (!DamageTintConfig.enabled || (entity.hurtTime == 0 && entity.deathTime == 0)) {
             return;
         }
 
