@@ -1,10 +1,11 @@
 package org.polyfrost.damagetint.client;
 
 import net.minecraft.client.Minecraft;
+//? if >1.8.9
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.polyfrost.compose.render.PolyColor;
 import org.polyfrost.damagetint.DamageTintConstants;
 import org.polyfrost.damagetint.client.utils.DamageVariant;
-import org.polyfrost.damagetint.client.utils.OverlayModifier;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager;
 import org.polyfrost.oneconfig.api.config.v1.Tree;
@@ -18,7 +19,7 @@ import org.polyfrost.oneconfig.api.config.v1.serialize.adapter.impl.PolyColorAda
 
 import java.util.Arrays;
 
-public class DamageTintConfig extends Config {
+public final class DamageTintConfig extends Config {
 
     @Switch(title = "Enable Damage Tint")
     public static boolean enabled = true;
@@ -80,13 +81,15 @@ public class DamageTintConfig extends Config {
 
     public static final DamageTintConfig INSTANCE = new DamageTintConfig();
 
+    // OneConfig v1 options are static fields, and this singleton's constructor migrates the legacy color into one
+    @SuppressWarnings("StaticAssignmentInConstructor")
     public DamageTintConfig() {
         super("damagetint.json", "/assets/damagetint/damagetint_dark.svg", DamageTintConstants.NAME, Category.QOL);
 
         Tree oldConfig = ConfigManager.active().load(id);
         Object oldRaw = oldConfig == null || oldConfig.getProp("color") == null ? null : oldConfig.getProp("color").get();
         PolyColor oldColor = oldRaw == null ? null
-                : oldRaw instanceof PolyColor ? (PolyColor) oldRaw
+                : oldRaw instanceof PolyColor color ? color
                 : new PolyColorAdapter().deserialize(oldRaw);
 
         for (String option : new String[]{"enabled", "colorV2", "fade",
@@ -121,8 +124,8 @@ public class DamageTintConfig extends Config {
 
         return DamageTypeColors.enabled
                 && (DamageTypeColors.melee.getChroma() || DamageTypeColors.mace.getChroma()
-                || DamageTypeColors.ranged.getChroma() || DamageTypeColors.explosion.getChroma()
-                || DamageTypeColors.magic.getChroma() || DamageTypeColors.crit.getChroma());
+                        || DamageTypeColors.ranged.getChroma() || DamageTypeColors.explosion.getChroma()
+                        || DamageTypeColors.magic.getChroma() || DamageTypeColors.crit.getChroma());
     }
 
     //? if =1.8.9 {
@@ -149,14 +152,14 @@ public class DamageTintConfig extends Config {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.execute(() -> {
             if (minecraft.gameRenderer != null) {
-                applyOverlayColors((OverlayModifier) minecraft.gameRenderer.overlayTexture());
+                applyOverlayColors(minecraft.gameRenderer.overlayTexture());
             }
         });
         //?}
     }
 
     //? if >1.8.9 {
-    public static void applyOverlayColors(OverlayModifier overlay) {
+    public static void applyOverlayColors(OverlayTexture overlay) {
         if (!enabled) {
             overlay.damageTint$restoreOverlayColors();
             return;

@@ -3,7 +3,6 @@ package org.polyfrost.damagetint.client;
 //? if >1.8.9 {
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import org.polyfrost.damagetint.client.utils.OverlayModifier;
 //?}
 import org.polyfrost.oneconfig.api.event.v1.EventManager;
 import org.polyfrost.oneconfig.api.event.v1.events.FramebufferRenderEvent;
@@ -31,9 +30,12 @@ public class DamageTintClient {
         //? if >1.8.9 {
         // Checked per frame, not at construction, so a mod that builds and customizes its own overlay is tinted after its edits
         OverlayTexture overlay = Minecraft.getInstance().gameRenderer.overlayTexture();
-        if (overlay != tintedOverlay) {
+        // identity, not equality: a rebuilt overlay is a new instance that still needs tinting
+        @SuppressWarnings("ReferenceEquality")
+        boolean rebuilt = overlay != tintedOverlay;
+        if (rebuilt) {
             tintedOverlay = overlay;
-            DamageTintConfig.applyOverlayColors((OverlayModifier) overlay);
+            DamageTintConfig.applyOverlayColors(overlay);
         }
         //?}
         updateChroma();

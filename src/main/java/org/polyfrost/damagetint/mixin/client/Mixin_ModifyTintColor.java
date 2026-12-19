@@ -7,6 +7,7 @@ import org.polyfrost.damagetint.client.utils.OverlayModifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 //? if >=26.4 {
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -45,8 +46,9 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
     }
 
     // vanilla closes the texture once its view exists, after which writes to it are rejected
-    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/textures/GpuTexture;close()V"))
-    private void damageTint$keepTextureOpen(GpuTexture texture, Operation<Void> original) {
+    @WrapWithCondition(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/textures/GpuTexture;close()V"))
+    private boolean damageTint$keepTextureOpen(GpuTexture texture) {
+        return false;
     }
 
     @Inject(method = "close", at = @At("TAIL"))
@@ -134,7 +136,7 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
         if (((current ^ written) & 0x00FFFFFF) != 0) {
             return current;
         }
-        return (original & 0x00FFFFFF) | ((current & 0xFF000000) == (written & 0xFF000000) ? original : current) & 0xFF000000;
+        return (original & 0x00FFFFFF) | (((current & 0xFF000000) == (written & 0xFF000000) ? original : current) & 0xFF000000);
     }
 
     @Unique
