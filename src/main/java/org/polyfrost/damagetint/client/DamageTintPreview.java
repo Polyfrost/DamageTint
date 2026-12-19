@@ -3,7 +3,6 @@ package org.polyfrost.damagetint.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import org.polyfrost.damagetint.client.utils.DamageVariant;
-import org.polyfrost.damagetint.client.utils.DamageVariantHolder;
 import org.polyfrost.damagetint.client.utils.TintFade;
 import org.polyfrost.oneconfig.api.ui.v1.platform.ConfigPreview;
 //? if >=26.4 {
@@ -16,7 +15,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 /*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 *///?} else {
-/*import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
+/*import net.minecraft.client.gui.screen.game.inventory.SurvivalInventoryScreen;
 *///?}
 
 public final class DamageTintPreview implements ConfigPreview {
@@ -72,25 +71,24 @@ public final class DamageTintPreview implements ConfigPreview {
 
     private static void drawCentered(String text, int x, int y) {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.textRenderer.drawWithShadow(text, x - minecraft.textRenderer.getWidth(text) / 2f, y, TEXT_COLOR);
+        minecraft.font.drawWithShadow(text, x - minecraft.font.width(text) / 2f, y, TEXT_COLOR);
     }
     *///?}
 
     private static void flash(LivingEntity player, Runnable draw) {
         float hurt = Math.max(0.0f, TintFade.HURT_TICKS - System.currentTimeMillis() % FLASH_PERIOD_MS / 50.0f);
 
-        DamageVariantHolder holder = (DamageVariantHolder) player;
         int hurtTime = player.hurtTime;
-        DamageVariant heldVariant = holder.damageTint$getVariant();
+        DamageVariant heldVariant = player.damageTint$getVariant();
         player.hurtTime = (int) Math.ceil(hurt);
         TintFade.previewPartialTick = player.hurtTime - hurt;
-        holder.damageTint$setVariant(DamageVariant.OTHER);
+        player.damageTint$setVariant(DamageVariant.OTHER);
         try {
             draw.run();
         } finally {
             player.hurtTime = hurtTime;
             TintFade.previewPartialTick = Float.NaN;
-            holder.damageTint$setVariant(heldVariant);
+            player.damageTint$setVariant(heldVariant);
         }
     }
 }

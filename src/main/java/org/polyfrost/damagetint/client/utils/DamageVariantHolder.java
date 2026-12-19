@@ -1,12 +1,21 @@
 package org.polyfrost.damagetint.client.utils;
 
+// the class tweaker injects this interface, and javac only finds its default bodies there
 public interface DamageVariantHolder {
     // Null until the entity's first damage event.
-    DamageVariant damageTint$getVariant();
+    default DamageVariant damageTint$getVariant() {
+        throw new AssertionError("Implemented by a mixin");
+    }
 
-    void damageTint$setVariant(DamageVariant variant);
+    default void damageTint$setVariant(DamageVariant variant) {
+        throw new AssertionError("Implemented by a mixin");
+    }
 
-    int damageTint$getHurtTick();
+    default int damageTint$getHurtTick() {
+        throw new AssertionError("Implemented by a mixin");
+    }
 
-    void damageTint$setHurtTick(int tick);
+    default void damageTint$setHurtTick(int tick) {
+        throw new AssertionError("Implemented by a mixin");
+    }
 }

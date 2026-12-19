@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EnderDragonRenderer;
 //? if >= 1.21.4 {
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
-import org.polyfrost.damagetint.client.utils.DamageTintRenderState;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?}
@@ -39,7 +38,7 @@ public class Mixin_EnderDragonRenderer {
     //? if >= 1.21.4 {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;Lnet/minecraft/client/renderer/entity/state/EnderDragonRenderState;F)V", at = @At("HEAD"))
     private void damageTint$recordHurtTime(EnderDragon entity, EnderDragonRenderState state, float partialTicks, CallbackInfo ci) {
-        ((DamageTintRenderState) state).damageTint$extract(entity, partialTicks);
+        state.damageTint$extract(entity, partialTicks);
     }
     //?}
 
@@ -50,8 +49,7 @@ public class Mixin_EnderDragonRenderer {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/OverlayTexture;pack(FZ)I")
     )
     private int damageTint$getOverlayCoords(int original, EnderDragonRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        DamageTintRenderState data = (DamageTintRenderState) state;
-        return OverlayCoords.of(original, state.hasRedOverlay, data.damageTint$getStrength(), data.damageTint$getVariant());
+        return OverlayCoords.of(original, state.hasRedOverlay, state.damageTint$getStrength(), state.damageTint$getVariant());
     }
     //?} elif >1.8.9 {
     /*@ModifyExpressionValue(

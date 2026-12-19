@@ -2,10 +2,17 @@ package org.polyfrost.damagetint.client.utils;
 
 import net.minecraft.world.entity.LivingEntity;
 
+// the class tweaker injects this interface, and javac only finds its default bodies there
 public interface DamageTintRenderState {
-    void damageTint$extract(LivingEntity entity, float partialTick);
+    default void damageTint$extract(LivingEntity entity, float partialTick) {
+        throw new AssertionError("Implemented by a mixin");
+    }
 
-    float damageTint$getStrength();
+    default float damageTint$getStrength() {
+        throw new AssertionError("Implemented by a mixin");
+    }
 
-    DamageVariant damageTint$getVariant();
+    default DamageVariant damageTint$getVariant() {
+        throw new AssertionError("Implemented by a mixin");
+    }
 }

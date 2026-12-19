@@ -1,7 +1,12 @@
 package org.polyfrost.damagetint.client.utils;
 
+// the class tweaker injects this interface, and javac only finds its default bodies there
 public interface OverlayModifier {
-    void damageTint$setOverlayColors(int[] argb);
+    default void damageTint$setOverlayColors(int[] argb) {
+        throw new AssertionError("Implemented by a mixin");
+    }
 
-    void damageTint$restoreOverlayColors();
+    default void damageTint$restoreOverlayColors() {
+        throw new AssertionError("Implemented by a mixin");
+    }
 }
