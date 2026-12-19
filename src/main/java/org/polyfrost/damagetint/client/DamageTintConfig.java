@@ -1,10 +1,11 @@
 package org.polyfrost.damagetint.client;
 
 import net.minecraft.client.Minecraft;
+//? if >1.8.9
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.polyfrost.compose.render.PolyColor;
 import org.polyfrost.damagetint.DamageTintConstants;
 import org.polyfrost.damagetint.client.utils.DamageVariant;
-import org.polyfrost.damagetint.client.utils.OverlayModifier;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager;
 import org.polyfrost.oneconfig.api.config.v1.Tree;
@@ -151,14 +152,14 @@ public final class DamageTintConfig extends Config {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.execute(() -> {
             if (minecraft.gameRenderer != null) {
-                applyOverlayColors((OverlayModifier) minecraft.gameRenderer.overlayTexture());
+                applyOverlayColors(minecraft.gameRenderer.overlayTexture());
             }
         });
         //?}
     }
 
     //? if >1.8.9 {
-    public static void applyOverlayColors(OverlayModifier overlay) {
+    public static void applyOverlayColors(OverlayTexture overlay) {
         if (!enabled) {
             overlay.damageTint$restoreOverlayColors();
             return;

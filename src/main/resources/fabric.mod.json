@@ -23,6 +23,7 @@
     "mixins": [
         "mixins.damagetint.json"
     ],
+    "accessWidener": "damagetint.ct",
     "license": "LGPL 3.0",
     "environment": "client",
     "depends": {

@@ -3,7 +3,6 @@ package org.polyfrost.damagetint.client;
 //? if >1.8.9 {
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import org.polyfrost.damagetint.client.utils.OverlayModifier;
 //?}
 import org.polyfrost.oneconfig.api.event.v1.EventManager;
 import org.polyfrost.oneconfig.api.event.v1.events.FramebufferRenderEvent;
@@ -36,7 +35,7 @@ public class DamageTintClient {
         boolean rebuilt = overlay != tintedOverlay;
         if (rebuilt) {
             tintedOverlay = overlay;
-            DamageTintConfig.applyOverlayColors((OverlayModifier) overlay);
+            DamageTintConfig.applyOverlayColors(overlay);
         }
         //?}
         updateChroma();

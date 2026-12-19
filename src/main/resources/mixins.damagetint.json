@@ -1,16 +1,8 @@
 {
     "required": true,
-    "compatibilityLevel": "JAVA_21",
-    "minVersion": "0.7",
+    "compatibilityLevel": "${java}",
+    "minVersion": "0.8",
     "package": "org.polyfrost.damagetint.mixin",
-    "refmap": "mixins.${mod_id}.refmap.json",
-    "plugin": "org.polyfrost.damagetint.plugin.DamageTintMixinPlugin",
-    "client": [
-        "client.Mixin_ClientPacketListener",
-        "client.Mixin_LivingEntity",
-        "client.Mixin_LivingEntityRenderer",
-        "client.Mixin_EnderDragonRenderer"
-    ],
     "injectors": {
         "defaultRequire": 1
     }

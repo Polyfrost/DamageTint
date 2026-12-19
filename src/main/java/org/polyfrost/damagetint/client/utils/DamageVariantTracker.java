@@ -13,9 +13,9 @@ import net.minecraft.world.entity.projectile.Projectile;
 //import net.minecraft.world.item.MaceItem;
 
 //? if =1.8.9 {
-/*import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.UseAction;
+/*import net.minecraft.item.UseAction;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 *///?}
 
 public final class DamageVariantTracker {
@@ -27,21 +27,19 @@ public final class DamageVariantTracker {
 
     //? if >1.8.9 {
     public static void record(LivingEntity entity, DamageSource source) {
-        DamageVariantHolder holder = (DamageVariantHolder) entity;
-        holder.damageTint$setVariant(classify(source));
-        holder.damageTint$setHurtTick(entity.tickCount);
+        entity.damageTint$setVariant(classify(source));
+        entity.damageTint$setHurtTick(entity.tickCount);
     }
     //?} else {
     /*public static void record(LivingEntity entity) {
-        DamageVariantHolder holder = (DamageVariantHolder) entity;
-        holder.damageTint$setVariant(isBlocking(entity) ? DamageVariant.BLOCK : DamageVariant.OTHER);
-        holder.damageTint$setHurtTick(entity.ticks);
+        entity.damageTint$setVariant(isBlocking(entity) ? DamageVariant.BLOCK : DamageVariant.OTHER);
+        entity.damageTint$setHurtTick(entity.tickCount);
     }
 
     // isSwordBlocking reads itemInUse, which RemoteClientPlayerEntity only rebuilds once a tick and
     // so can be stale here; the synced flag is current but is never set for our own player.
     private static boolean isBlocking(LivingEntity entity) {
-        if (!(entity instanceof PlayerEntity player)) {
+        if (!(entity instanceof Player player)) {
             return false;
         }
 
@@ -55,20 +53,18 @@ public final class DamageVariantTracker {
     *///?}
 
     public static void recordCrit(LivingEntity entity) {
-        DamageVariantHolder holder = (DamageVariantHolder) entity;
-        DamageVariant variant = holder.damageTint$getVariant();
-        //~ if = 1.8.9 'tickCount' -> 'ticks'
-        if (variant == null || entity.tickCount - holder.damageTint$getHurtTick() > CRIT_WINDOW_TICKS) {
+        DamageVariant variant = entity.damageTint$getVariant();
+        if (variant == null || entity.tickCount - entity.damageTint$getHurtTick() > CRIT_WINDOW_TICKS) {
             return;
         }
 
         if (entity.hurtTime > 0 && variant != DamageVariant.MACE && variant != DamageVariant.BLOCK) {
-            holder.damageTint$setVariant(DamageVariant.CRIT);
+            entity.damageTint$setVariant(DamageVariant.CRIT);
         }
     }
 
     public static DamageVariant get(LivingEntity entity) {
-        DamageVariant variant = ((DamageVariantHolder) entity).damageTint$getVariant();
+        DamageVariant variant = entity.damageTint$getVariant();
         return variant != null ? variant : DamageVariant.OTHER;
     }
 

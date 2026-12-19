@@ -6,9 +6,6 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?}
 import net.minecraft.world.entity.LivingEntity;
-//? if >=1.21.4 {
-import org.polyfrost.damagetint.client.utils.DamageTintRenderState;
-//?}
 import org.polyfrost.damagetint.client.utils.DamageVariant;
 //? if <1.21.4 {
 /*import org.polyfrost.damagetint.client.utils.DamageVariantTracker;
@@ -34,13 +31,12 @@ public class Mixin_LivingEntityRenderer {
     //? if >=1.21.4 {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("HEAD"))
     private void damageTint$extractRenderState(LivingEntity entity, LivingEntityRenderState state, float f, CallbackInfo ci) {
-        ((DamageTintRenderState) state).damageTint$extract(entity);
+        state.damageTint$extract(entity);
     }
 
     @ModifyReturnValue(method = "getOverlayCoords", at = @At("RETURN"))
     private static int damageTint$getOverlayCoords(int original, LivingEntityRenderState state) {
-        DamageTintRenderState data = (DamageTintRenderState) state;
-        return damageTint$overlayCoords(original, data.damageTint$getHurtTime(), data.damageTint$getDeathTime(), data.damageTint$getVariant());
+        return damageTint$overlayCoords(original, state.damageTint$getHurtTime(), state.damageTint$getDeathTime(), state.damageTint$getVariant());
     }
     //?} elif >1.8.9 {
     /*@ModifyReturnValue(method = "getOverlayCoords", at = @At("RETURN"))
