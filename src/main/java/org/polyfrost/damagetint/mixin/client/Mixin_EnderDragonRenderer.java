@@ -96,9 +96,11 @@ public class Mixin_EnderDragonRenderer {
     }
     //?}
 
+    //? if >1.8.9 {
     @Unique
     private static int damageTint$overlayCoords(int original, boolean hasRedOverlay, int hurtTime, DamageVariant variant) {
         int coords = OverlayCoords.of(hasRedOverlay, hurtTime, 0, variant, original & 0xFFFF);
         return coords == OverlayCoords.NO_OVERRIDE ? original : coords;
     }
+    //?}
 }

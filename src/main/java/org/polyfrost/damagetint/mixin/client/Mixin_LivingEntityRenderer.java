@@ -33,18 +33,18 @@ public class Mixin_LivingEntityRenderer {
 
     //? if >=1.21.4 {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("HEAD"))
-    private void onExtractRenderState(LivingEntity entity, LivingEntityRenderState state, float f, CallbackInfo ci) {
+    private void damageTint$extractRenderState(LivingEntity entity, LivingEntityRenderState state, float f, CallbackInfo ci) {
         ((DamageTintRenderState) state).damageTint$extract(entity);
     }
 
     @ModifyReturnValue(method = "getOverlayCoords", at = @At("RETURN"))
-    private static int onGetOverlayCoords(int original, LivingEntityRenderState state) {
+    private static int damageTint$getOverlayCoords(int original, LivingEntityRenderState state) {
         DamageTintRenderState data = (DamageTintRenderState) state;
         return damageTint$overlayCoords(original, data.damageTint$getHurtTime(), data.damageTint$getDeathTime(), data.damageTint$getVariant());
     }
     //?} elif >1.8.9 {
     /*@ModifyReturnValue(method = "getOverlayCoords", at = @At("RETURN"))
-    private static int onGetOverlayCoords(int original, LivingEntity entity) {
+    private static int damageTint$getOverlayCoords(int original, LivingEntity entity) {
         return damageTint$overlayCoords(original, entity.hurtTime, entity.deathTime, DamageVariantTracker.get(entity));
     }
     *///?} else {
@@ -56,7 +56,7 @@ public class Mixin_LivingEntityRenderer {
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glTexEnv(IILjava/nio/FloatBuffer;)V")
     )
     private void damageTint$modifyTint(LivingEntity entity, float tickDelta, boolean alwaysRender, CallbackInfoReturnable<Boolean> cir) {
-        if (!DamageTintConfig.enabled || entity.hurtTime == 0 && entity.deathTime == 0) {
+        if (!DamageTintConfig.enabled || (entity.hurtTime == 0 && entity.deathTime == 0)) {
             return;
         }
 
@@ -81,10 +81,12 @@ public class Mixin_LivingEntityRenderer {
     }
     *///?}
 
+    //? if >1.8.9 {
     @Unique
     private static int damageTint$overlayCoords(int original, int hurtTime, int deathTime, DamageVariant variant) {
         boolean hasRedOverlay = hurtTime > 0 || deathTime > 0;
         int coords = OverlayCoords.of(hasRedOverlay, hurtTime, deathTime, variant, original & 0xFFFF);
         return coords == OverlayCoords.NO_OVERRIDE ? original : coords;
     }
+    //?}
 }
