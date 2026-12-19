@@ -124,8 +124,8 @@ public final class DamageTintConfig extends Config {
 
         return DamageTypeColors.enabled
                 && (DamageTypeColors.melee.getChroma() || DamageTypeColors.mace.getChroma()
-                || DamageTypeColors.ranged.getChroma() || DamageTypeColors.explosion.getChroma()
-                || DamageTypeColors.magic.getChroma() || DamageTypeColors.crit.getChroma());
+                        || DamageTypeColors.ranged.getChroma() || DamageTypeColors.explosion.getChroma()
+                        || DamageTypeColors.magic.getChroma() || DamageTypeColors.crit.getChroma());
     }
 
     //? if =1.8.9 {
