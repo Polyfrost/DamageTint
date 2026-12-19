@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if =1.8.9 {
-/*import net.minecraft.client.render.platform.GlStateManager;
+/*import com.mojang.blaze3d.platform.GlStateManager;
 import org.polyfrost.damagetint.client.DamageTintConfig;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -64,7 +64,7 @@ public class Mixin_EnderDragonRenderer {
             method = "renderModel(Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;FFFFFF)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/platform/GlStateManager;color4f(FFFF)V",
+                    target = "Lcom/mojang/blaze3d/platform/GlStateManager;color4f(FFFF)V",
                     shift = At.Shift.AFTER
             )
     )
