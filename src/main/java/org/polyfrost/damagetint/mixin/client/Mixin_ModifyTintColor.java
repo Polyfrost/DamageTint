@@ -90,7 +90,7 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
 
     @Override
     @Unique
-    public void damageTint$setOverlayColors(int[] argbByColumn, boolean fade) {
+    public void damageTint$setOverlayColors(int[] argb) {
         NativeImage image = damageTint$image();
         int width = image.getWidth();
         int rows = image.getHeight() / 2;
@@ -100,22 +100,15 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
             damageTint$written = new int[width * rows];
         }
 
-        for (int x = 0; x < width; x++) {
-            int argb = argbByColumn[Math.min(x, argbByColumn.length - 1)];
-            int r = argb >> 16 & 0xFF;
-            int g = argb >> 8 & 0xFF;
-            int b = argb & 0xFF;
-            int a = 255 - (argb >>> 24);
-
-            for (int y = 0; y < rows; y++) {
-                float percent = fade ? 1.0f - ((float) y / 7.0f) : 1.0f;
-                int currentAlpha = (int) (255 - ((255 - a) * percent));
-                //? if >=1.21.4 {
-                int packedColor = (currentAlpha << 24 | r << 16 | g << 8 | b);
-                //?} else {
-                /*int packedColor = (currentAlpha << 24 | b << 16 | g << 8 | r);
-                *///?}
+        for (int y = 0; y < rows; y++) {
+            for (int x = 0; x < width; x++) {
                 int i = y * width + x;
+                int color = argb[i] ^ 0xFF000000;
+                //? if >=1.21.4 {
+                int packedColor = color;
+                //?} else {
+                /*int packedColor = color & 0xFF00FF00 | (color & 0xFF) << 16 | color >> 16 & 0xFF;
+                *///?}
                 int current = damageTint$getPixel(image, x, y);
                 // Re-snapshot channels another mod changed since DamageTint's last write
                 damageTint$original[i] = owned ? damageTint$merge(current, damageTint$written[i], damageTint$original[i]) : current;

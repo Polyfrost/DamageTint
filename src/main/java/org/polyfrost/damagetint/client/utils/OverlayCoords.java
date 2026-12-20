@@ -1,43 +1,51 @@
 package org.polyfrost.damagetint.client.utils;
 
-//? if >1.8.9
+//? if >1.8.9 {
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.polyfrost.damagetint.client.DamageTintConfig;
 
+import java.util.Arrays;
+
 public final class OverlayCoords {
-    public static final int NO_OVERRIDE = Integer.MIN_VALUE;
+    private static final int WIDTH = 16;
+    private static final int TEXELS = WIDTH * 8;
+    private static final int VANILLA_ROW_START = WIDTH * OverlayTexture.RED_OVERLAY_V;
+    private static final int FADE_TEXELS = TEXELS - WIDTH;
 
-    private static final int LAST_FADE_ROW = 7;
+    public static final int VARIANTS = DamageVariant.BLOCK.ordinal();
 
-    //? if >1.8.9 {
-    public static int of(boolean hasRedOverlay, int hurtTime, int deathTime, DamageVariant variant, int vanillaU) {
+    private OverlayCoords() {
+    }
+
+    public static int of(int original, boolean hasRedOverlay, float strength, DamageVariant variant) {
         boolean separateColors = DamageTintConfig.DamageTypeColors.enabled;
-        if (!DamageTintConfig.enabled || !hasRedOverlay || (!DamageTintConfig.fade && !separateColors)) {
-            return NO_OVERRIDE;
+        if (!DamageTintConfig.enabled || !hasRedOverlay || strength >= 1.0f && !separateColors) {
+            return original;
         }
 
-        int u = separateColors ? variant.column() : vanillaU;
-        return OverlayTexture.pack(u, row(hurtTime, deathTime));
+        int texel = separateColors ? texel(strength, variant.ordinal(), VARIANTS) : texel(strength, 0, 1);
+        return OverlayTexture.pack(texel % WIDTH, texel / WIDTH);
     }
 
-    private static int row(int hurtTime, int deathTime) {
-        if (!DamageTintConfig.fade) {
-            return OverlayTexture.RED_OVERLAY_V;
+    public static int texel(float strength, int color, int colors) {
+        int steps = FADE_TEXELS / colors;
+        return skipVanillaRow(color * steps + Math.round((1.0f - strength) * (steps - 1)));
+    }
+
+    public static int[] texels(int[] colors) {
+        int[] texels = new int[TEXELS];
+        Arrays.fill(texels, colors[0]);
+        int steps = FADE_TEXELS / colors.length;
+        for (int i = 0; i < FADE_TEXELS; i++) {
+            int argb = colors[i / steps];
+            float strength = 1.0f - i % steps / (steps - 1.0f);
+            texels[skipVanillaRow(i)] = Math.round((argb >>> 24) * strength) << 24 | argb & 0xFFFFFF;
         }
-
-        if (deathTime > 0) {
-            return DamageTintConfig.fadeDeath ? fadeRow((float) deathTime / DamageTintConfig.fadeDuration) : 0;
-        }
-
-        return fadeRow(1.0f - (float) hurtTime / DamageTintConfig.fadeDuration);
+        return texels;
     }
 
-    private static int fadeRow(float progress) {
-        return Math.clamp(Math.round(progress * LAST_FADE_ROW), 0, LAST_FADE_ROW);
+    private static int skipVanillaRow(int index) {
+        return index < VANILLA_ROW_START ? index : index + WIDTH;
     }
-    //?} else {
-    /*public static int of(boolean hasRedOverlay, int hurtTime, int deathTime, DamageVariant variant, int vanillaU) {
-        return NO_OVERRIDE;
-    }
-    *///?}
 }
+//?}

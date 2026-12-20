@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?}
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import org.polyfrost.damagetint.client.utils.DamageVariant;
 //? if <1.21.4 {
 /*import org.polyfrost.damagetint.client.utils.DamageVariantTracker;
+import org.polyfrost.damagetint.client.utils.TintFade;
 *///?}
+//? if >1.8.9
 import org.polyfrost.damagetint.client.utils.OverlayCoords;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if =1.8.9 {
@@ -39,7 +39,7 @@ public class Mixin_EnderDragonRenderer {
     //? if >= 1.21.4 {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;Lnet/minecraft/client/renderer/entity/state/EnderDragonRenderState;F)V", at = @At("HEAD"))
     private void damageTint$recordHurtTime(EnderDragon entity, EnderDragonRenderState state, float partialTicks, CallbackInfo ci) {
-        ((DamageTintRenderState) state).damageTint$extract(entity);
+        ((DamageTintRenderState) state).damageTint$extract(entity, partialTicks);
     }
     //?}
 
@@ -50,7 +50,8 @@ public class Mixin_EnderDragonRenderer {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/OverlayTexture;pack(FZ)I")
     )
     private int damageTint$getOverlayCoords(int original, EnderDragonRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        return damageTint$overlayCoords(original, state);
+        DamageTintRenderState data = (DamageTintRenderState) state;
+        return OverlayCoords.of(original, state.hasRedOverlay, data.damageTint$getStrength(), data.damageTint$getVariant());
     }
     //?} elif >1.8.9 {
     /*@ModifyExpressionValue(
@@ -58,7 +59,7 @@ public class Mixin_EnderDragonRenderer {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/OverlayTexture;pack(FZ)I")
     )
     private int damageTint$getOverlayCoords(int original, EnderDragon entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        return damageTint$overlayCoords(original, entity.hurtTime > 0, entity.hurtTime, DamageVariantTracker.get(entity));
+        return OverlayCoords.of(original, entity.hurtTime > 0, TintFade.strength(entity, partialTicks), DamageVariantTracker.get(entity));
     }
     *///?} else {
     /*@Inject(
@@ -75,30 +76,12 @@ public class Mixin_EnderDragonRenderer {
         }
 
         int argb = DamageTintConfig.colorFor(DamageVariantTracker.get(entity)).getArgb();
-        float alpha = (argb >>> 24) / 255.0f;
+        float alpha = (argb >>> 24) / 255.0f * TintFade.strength(entity, tickDelta);
         float r = (argb >> 16 & 0xFF) / 255.0f;
         float g = (argb >> 8 & 0xFF) / 255.0f;
         float b = (argb & 0xFF) / 255.0f;
 
-        if (DamageTintConfig.fade) {
-            alpha *= Math.clamp(entity.hurtTime / DamageTintConfig.fadeDuration, 0.0f, 1.0f);
-        }
-
         GlStateManager.color4f(r, g, b, alpha);
     }
     *///?}
-
-    //? if >= 1.21.4 {
-    @Unique
-    private int damageTint$overlayCoords(int original, EnderDragonRenderState state) {
-        DamageTintRenderState data = (DamageTintRenderState) state;
-        return damageTint$overlayCoords(original, state.hasRedOverlay, data.damageTint$getHurtTime(), data.damageTint$getVariant());
-    }
-    //?}
-
-    @Unique
-    private static int damageTint$overlayCoords(int original, boolean hasRedOverlay, int hurtTime, DamageVariant variant) {
-        int coords = OverlayCoords.of(hasRedOverlay, hurtTime, 0, variant, original & 0xFFFF);
-        return coords == OverlayCoords.NO_OVERRIDE ? original : coords;
-    }
 }

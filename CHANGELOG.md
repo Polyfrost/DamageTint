@@ -1,3 +1,11 @@
+## 3.8.0
+- Added a Blend Modes
+- Added a live preview
+- Added Fade In Damage Tint, with its own duration
+- Fading now can be smooth instead of being animated per-tick
+- Added support for Minecraft 26.4.1
+- Updated to OneConfig 1.12.1
+
 ## 3.7.5
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
