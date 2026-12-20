@@ -4,19 +4,21 @@ import net.minecraft.client.Minecraft;
 import org.polyfrost.compose.render.PolyColor;
 import org.polyfrost.damagetint.DamageTintConstants;
 import org.polyfrost.damagetint.client.utils.DamageVariant;
+//? if >1.8.9
+import org.polyfrost.damagetint.client.utils.OverlayCoords;
 import org.polyfrost.damagetint.client.utils.OverlayModifier;
+import org.polyfrost.damagetint.client.utils.TintBlendMode;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager;
 import org.polyfrost.oneconfig.api.config.v1.Tree;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Accordion;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color;
+import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Include;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Info;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch;
 import org.polyfrost.oneconfig.api.config.v1.serialize.adapter.impl.PolyColorAdapter;
-
-import java.util.Arrays;
 
 public class DamageTintConfig extends Config {
 
@@ -30,6 +32,18 @@ public class DamageTintConfig extends Config {
 
     @Color(title = "Damage Tint Color")
     public static PolyColor colorV2 = new PolyColor(defaultColor);
+
+    //? if >1.8.9 {
+    @Dropdown(title = "Blend Mode",
+            description = "How the tint mixes with the entity's colors. The tint color's opacity sets the strength. Shader packs draw their own tint and ignore this.",
+            options = {"Normal", "Additive", "Multiply", "Screen", "Subtract", "Invert", "Darken", "Lighten",
+                    "Overlay", "Difference", "Exclusion", "Color Dodge", "Color Burn", "Hard Light", "Soft Light"})
+    //?} else {
+    /*@Dropdown(title = "Blend Mode",
+            description = "How the tint mixes with the entity's colors. The tint color's opacity sets the strength. The Ender Dragon and shader packs always use Normal.",
+            options = {"Normal", "Additive", "Multiply", "Screen", "Subtract", "Invert"})
+    *///?}
+    public static int blendMode = 0;
 
     @Accordion(title = "Separate Colors Per Damage Type")
     public static class DamageTypeColors {
@@ -69,14 +83,25 @@ public class DamageTintConfig extends Config {
         public static PolyColor block = new PolyColor(defaultBlockColor);
     }
 
+    @Switch(title = "Fade In Damage Tint")
+    public static boolean fadeIn = false;
+
+    @Slider(title = "Fade In Duration (ticks)", min = 1, max = 5, step = 1)
+    public static float fadeInDuration = 3;
+
     @Switch(title = "Fade Out Damage Tint")
     public static boolean fade = false;
 
-    @Slider(title = "Fade Duration (ticks)", min = 1, max = 10, step = 1)
+    @Slider(title = "Fade Out Duration (ticks)", description = "The tint lasts 10 ticks in total, so fading in leaves less time for this.", min = 1, max = 10, step = 1)
     public static float fadeDuration = 10;
 
     @Switch(title = "Fade Out Dead Entities")
     public static boolean fadeDeath = false;
+
+    @Dropdown(title = "Fade Smoothing",
+            description = "Per Frame changes the tint a little on every frame. Per Tick changes it in steps, 20 times a second.",
+            options = {"Per Frame", "Per Tick"})
+    public static int fadeSmoothing = 0;
 
     public static final DamageTintConfig INSTANCE = new DamageTintConfig();
 
@@ -89,7 +114,7 @@ public class DamageTintConfig extends Config {
                 : oldRaw instanceof PolyColor ? (PolyColor) oldRaw
                 : new PolyColorAdapter().deserialize(oldRaw);
 
-        for (String option : new String[]{"enabled", "colorV2", "fade",
+        for (String option : new String[]{"enabled", "colorV2", "blendMode",
                 "DamageTypeColors.enabled", "DamageTypeColors.melee", "DamageTypeColors.mace",
                 "DamageTypeColors.ranged", "DamageTypeColors.explosion", "DamageTypeColors.magic",
                 "DamageTypeColors.crit"}) {
@@ -111,6 +136,7 @@ public class DamageTintConfig extends Config {
 
     @Override
     protected void onInitialized(Tree tree) {
+        tree.addMetadata("preview", DamageTintPreview.INSTANCE);
         updateOverlayColors();
     }
 
@@ -162,19 +188,24 @@ public class DamageTintConfig extends Config {
             return;
         }
 
-        int[] columns = new int[DamageVariant.COLUMNS];
-        Arrays.fill(columns, colorV2.getArgb());
+        TintBlendMode mode = TintBlendMode.of(blendMode);
+        int[] colors = new int[DamageTypeColors.enabled ? OverlayCoords.VARIANTS : 1];
+        colors[DamageVariant.OTHER.ordinal()] = colorV2.getArgb();
 
         if (DamageTypeColors.enabled) {
-            columns[DamageVariant.MELEE.column()] = DamageTypeColors.melee.getArgb();
-            columns[DamageVariant.MACE.column()] = DamageTypeColors.mace.getArgb();
-            columns[DamageVariant.RANGED.column()] = DamageTypeColors.ranged.getArgb();
-            columns[DamageVariant.EXPLOSION.column()] = DamageTypeColors.explosion.getArgb();
-            columns[DamageVariant.MAGIC.column()] = DamageTypeColors.magic.getArgb();
-            columns[DamageVariant.CRIT.column()] = DamageTypeColors.crit.getArgb();
+            colors[DamageVariant.MELEE.ordinal()] = DamageTypeColors.melee.getArgb();
+            colors[DamageVariant.MACE.ordinal()] = DamageTypeColors.mace.getArgb();
+            colors[DamageVariant.RANGED.ordinal()] = DamageTypeColors.ranged.getArgb();
+            colors[DamageVariant.EXPLOSION.ordinal()] = DamageTypeColors.explosion.getArgb();
+            colors[DamageVariant.MAGIC.ordinal()] = DamageTypeColors.magic.getArgb();
+            colors[DamageVariant.CRIT.ordinal()] = DamageTypeColors.crit.getArgb();
         }
 
-        overlay.damageTint$setOverlayColors(columns, fade);
+        for (int i = 0; i < colors.length; i++) {
+            colors[i] = mode.encode(colors[i]);
+        }
+
+        overlay.damageTint$setOverlayColors(OverlayCoords.texels(colors));
     }
     //?}
 }

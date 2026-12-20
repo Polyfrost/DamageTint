@@ -3,11 +3,9 @@ package org.polyfrost.damagetint.client.utils;
 import net.minecraft.world.entity.LivingEntity;
 
 public interface DamageTintRenderState {
-    void damageTint$extract(LivingEntity entity);
+    void damageTint$extract(LivingEntity entity, float partialTick);
 
-    int damageTint$getHurtTime();
-
-    int damageTint$getDeathTime();
+    float damageTint$getStrength();
 
     DamageVariant damageTint$getVariant();
 }

@@ -6,6 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.polyfrost.damagetint.client.utils.DamageTintRenderState;
 import org.polyfrost.damagetint.client.utils.DamageVariant;
 import org.polyfrost.damagetint.client.utils.DamageVariantTracker;
+import org.polyfrost.damagetint.client.utils.TintFade;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -13,27 +14,19 @@ import org.spongepowered.asm.mixin.Unique;
 public class Mixin_EntityRenderState implements DamageTintRenderState {
 
     @Unique
-    private int damageTint$hurtTime;
-    @Unique
-    private int damageTint$deathTime;
+    private float damageTint$strength;
     @Unique
     private DamageVariant damageTint$variant = DamageVariant.OTHER;
 
     @Override
-    public void damageTint$extract(LivingEntity entity) {
-        damageTint$hurtTime = entity.hurtTime;
-        damageTint$deathTime = entity.deathTime;
+    public void damageTint$extract(LivingEntity entity, float partialTick) {
+        damageTint$strength = TintFade.strength(entity, partialTick);
         damageTint$variant = DamageVariantTracker.get(entity);
     }
 
     @Override
-    public int damageTint$getHurtTime() {
-        return damageTint$hurtTime;
-    }
-
-    @Override
-    public int damageTint$getDeathTime() {
-        return damageTint$deathTime;
+    public float damageTint$getStrength() {
+        return damageTint$strength;
     }
 
     @Override
