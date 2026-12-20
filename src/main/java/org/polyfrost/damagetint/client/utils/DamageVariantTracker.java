@@ -36,7 +36,7 @@ public final class DamageVariantTracker {
         entity.damageTint$setHurtTick(entity.tickCount);
     }
 
-    // isSwordBlocking reads itemInUse, which RemoteClientPlayerEntity only rebuilds once a tick and
+    // isSwordBlocking reads itemInUse, which RemotePlayer only rebuilds once a tick and
     // so can be stale here; the synced flag is current but is never set for our own player.
     private static boolean isBlocking(LivingEntity entity) {
         if (!(entity instanceof Player player)) {
