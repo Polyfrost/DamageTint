@@ -26,6 +26,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /*import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.polyfrost.damagetint.client.DamageTintConfig;
+import org.polyfrost.damagetint.client.utils.ArgentumInstancing;
+import org.polyfrost.damagetint.client.utils.CeraShaders;
 import org.polyfrost.damagetint.client.utils.TintBlendMode;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -73,7 +75,12 @@ public class Mixin_LivingEntityRenderer {
         float b = (argb & 0xFF) / 255.0f;
 
         int env = GL11.GL_TEXTURE_ENV;
-        switch (TintBlendMode.of(DamageTintConfig.blendMode)) {
+        TintBlendMode mode = TintBlendMode.of(DamageTintConfig.blendMode);
+        // Cera and Argentum skip the texture environment and read the color straight from tintBuffer, so only Normal's values work
+        if (mode != TintBlendMode.NORMAL && (CeraShaders.active() || ArgentumInstancing.releaseTinted())) {
+            mode = TintBlendMode.NORMAL;
+        }
+        switch (mode) {
             case ADDITIVE -> {
                 GL11.glTexEnvi(env, GL13.GL_COMBINE_RGB, GL11.GL_ADD);
                 r *= alpha;

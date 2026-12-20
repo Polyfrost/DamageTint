@@ -1,8 +1,8 @@
 ## 3.8.0
-- Added a Blend Modes
+- Added Blend Modes
 - Added a live preview
 - Added Fade In Damage Tint, with its own duration
-- Fading now can be smooth instead of being animated per-tick
+- Fades are now smooth by default. Set Fade Smoothing to Per Tick for the old stepped look
 - Added support for Minecraft 26.4.1
 - Updated to OneConfig 1.12.1
 

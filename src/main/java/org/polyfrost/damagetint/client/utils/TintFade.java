@@ -13,12 +13,10 @@ public final class TintFade {
 
     public static float strength(LivingEntity entity, float partialTick) {
         float partial = Float.isNaN(previewPartialTick) ? partialTick : previewPartialTick;
-        if (DamageTintConfig.fadeSmoothing == 1) {
-            partial = 0.0f;
-        }
+        boolean perTick = DamageTintConfig.fadeSmoothing == 1;
         return strength(
-                entity.hurtTime - partial,
-                entity.deathTime > 0 ? entity.deathTime - 1 + partial : -1,
+                perTick ? entity.hurtTime : entity.hurtTime - partial,
+                entity.deathTime > 0 ? perTick ? entity.deathTime : entity.deathTime - 1 + partial : -1,
                 DamageTintConfig.fadeIn ? DamageTintConfig.fadeInDuration : 0,
                 DamageTintConfig.fade ? DamageTintConfig.fadeDuration : 0,
                 DamageTintConfig.fadeDeath

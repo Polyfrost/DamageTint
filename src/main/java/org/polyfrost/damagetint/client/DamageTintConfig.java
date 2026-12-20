@@ -40,7 +40,7 @@ public class DamageTintConfig extends Config {
                     "Overlay", "Difference", "Exclusion", "Color Dodge", "Color Burn", "Hard Light", "Soft Light"})
     //?} else {
     /*@Dropdown(title = "Blend Mode",
-            description = "How the tint mixes with the entity's colors. The tint color's opacity sets the strength. The Ender Dragon always uses Normal.",
+            description = "How the tint mixes with the entity's colors. The tint color's opacity sets the strength. The Ender Dragon and shader packs always use Normal.",
             options = {"Normal", "Additive", "Multiply", "Screen", "Subtract", "Invert"})
     *///?}
     public static int blendMode = 0;
