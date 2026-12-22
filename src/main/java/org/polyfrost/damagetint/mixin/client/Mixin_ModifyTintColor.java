@@ -3,6 +3,7 @@ package org.polyfrost.damagetint.mixin.client;
 //? if >1.8.9 {
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.damagetint.client.utils.OverlayModifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,10 +31,10 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
     //? if >=26.4 {
     // vanilla frees its CPU copy after the upload, so DamageTint keeps its own to edit
     @Unique
-    private NativeImage damageTint$pixels;
+    private @Nullable NativeImage damageTint$pixels;
 
     @Unique
-    private GpuTexture damageTint$texture;
+    private @Nullable GpuTexture damageTint$texture;
 
     @WrapOperation(
             method = "<init>",
@@ -53,8 +54,12 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
 
     @Inject(method = "close", at = @At("TAIL"))
     private void damageTint$close(CallbackInfo ci) {
-        damageTint$texture.close();
-        damageTint$pixels.close();
+        if (damageTint$texture != null) {
+            damageTint$texture.close();
+        }
+        if (damageTint$pixels != null) {
+            damageTint$pixels.close();
+        }
     }
     //?} else {
     /*@Shadow
@@ -64,16 +69,18 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
 
     // Per-pixel snapshot of the top half before DamageTint wrote it, or null when DamageTint has not tinted
     @Unique
-    private int[] damageTint$original;
+    private int @Nullable [] damageTint$original;
 
     // Pixels DamageTint last wrote. Colour or alpha that no longer matches was changed by another mod and are left alone.
     @Unique
-    private int[] damageTint$written;
+    private int @Nullable [] damageTint$written;
 
     @Override
     @Unique
     public void damageTint$restoreOverlayColors() {
-        if (damageTint$written == null) {
+        int[] original = damageTint$original;
+        int[] written = damageTint$written;
+        if (original == null || written == null) {
             return;
         }
         NativeImage image = damageTint$image();
@@ -81,7 +88,7 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
         for (int y = 0; y < image.getHeight() / 2; y++) {
             for (int x = 0; x < width; x++) {
                 int i = y * width + x;
-                damageTint$setPixel(image, x, y, damageTint$merge(damageTint$getPixel(image, x, y), damageTint$written[i], damageTint$original[i]));
+                damageTint$setPixel(image, x, y, damageTint$merge(damageTint$getPixel(image, x, y), written[i], original[i]));
             }
         }
         damageTint$original = null;
@@ -96,10 +103,14 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
         NativeImage image = damageTint$image();
         int width = image.getWidth();
         int rows = image.getHeight() / 2;
-        boolean owned = damageTint$written != null;
-        if (!owned) {
-            damageTint$original = new int[width * rows];
-            damageTint$written = new int[width * rows];
+        int[] original = damageTint$original;
+        int[] written = damageTint$written;
+        boolean owned = original != null && written != null;
+        if (original == null || written == null) {
+            original = new int[width * rows];
+            written = new int[width * rows];
+            damageTint$original = original;
+            damageTint$written = written;
         }
 
         for (int y = 0; y < rows; y++) {
@@ -109,13 +120,13 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
                 //? if >=1.21.4 {
                 int packedColor = color;
                 //?} else {
-                /*int packedColor = color & 0xFF00FF00 | (color & 0xFF) << 16 | color >> 16 & 0xFF;
+                /*int packedColor = (color & 0xFF00FF00) | ((color & 0xFF) << 16) | (color >> 16 & 0xFF);
                 *///?}
                 int current = damageTint$getPixel(image, x, y);
                 // Re-snapshot channels another mod changed since DamageTint's last write
-                damageTint$original[i] = owned ? damageTint$merge(current, damageTint$written[i], damageTint$original[i]) : current;
+                original[i] = owned ? damageTint$merge(current, written[i], original[i]) : current;
                 damageTint$setPixel(image, x, y, packedColor);
-                damageTint$written[i] = packedColor;
+                written[i] = packedColor;
             }
         }
 
@@ -135,7 +146,9 @@ public class Mixin_ModifyTintColor implements OverlayModifier {
     @Unique
     private void damageTint$upload() {
         //? if >=26.4 {
-        damageTint$pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), damageTint$texture);
+        if (damageTint$texture != null) {
+            damageTint$image().writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), damageTint$texture);
+        }
         //?} else {
         /*this.texture.upload();
         *///?}
