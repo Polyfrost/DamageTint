@@ -2,6 +2,7 @@ package org.polyfrost.damagetint.mixin.client;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.damagetint.client.utils.DamageVariant;
 import org.polyfrost.damagetint.client.utils.DamageVariantHolder;
 import org.polyfrost.damagetint.client.utils.DamageVariantTracker;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class Mixin_LivingEntity implements DamageVariantHolder {
 
     @Unique
-    private DamageVariant damageTint$variant;
+    private @Nullable DamageVariant damageTint$variant;
     @Unique
     private int damageTint$hurtTick;
 
@@ -27,12 +28,12 @@ public class Mixin_LivingEntity implements DamageVariantHolder {
     //?}
 
     @Override
-    public DamageVariant damageTint$getVariant() {
+    public @Nullable DamageVariant damageTint$getVariant() {
         return damageTint$variant;
     }
 
     @Override
-    public void damageTint$setVariant(DamageVariant variant) {
+    public void damageTint$setVariant(@Nullable DamageVariant variant) {
         damageTint$variant = variant;
     }
 
