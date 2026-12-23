@@ -92,7 +92,7 @@ object DamageVariantTracker {
         val direct = source.directEntity
         return when {
             direct is Projectile -> DamageVariant.RANGED
-            direct is LivingEntity && direct == source.entity -> DamageVariant.MELEE
+            direct is LivingEntity && direct === source.entity -> DamageVariant.MELEE
             else -> DamageVariant.OTHER
         }
     }
