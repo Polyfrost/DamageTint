@@ -4,6 +4,7 @@ mod.version = "3.9.0"
 
 publish.modrinth = "6zatK8W5"
 publish.curseforge = "1147781"
+publish.github = "Polyfrost/DamageTint"
 
 ["1.8.9"]
 deps.cera = "1.3.1"
