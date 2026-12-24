@@ -47,6 +47,11 @@ final class OverflowAnimationsOptions {
         mirror.addMetadata("subcategory", "OverflowAnimations");
         mirror.addDisplayCondition(option::getDisplay);
         option.addDisplayListener(display -> mirror.revaluateDisplay());
+        // Option rows only listen to their own property, so changes made on OverflowAnimations' side are passed on
+        option.addCallback(value -> {
+            mirror.setReferential(value);
+            return false;
+        });
 
         //? if >1.8.9 {
         if (id.equals(STYLE)) {
