@@ -1,3 +1,7 @@
+## 3.9.0
+- Added OverflowAnimations' hit color options to the DamageTint config when OverflowAnimations is installed
+- Fixed changing Hit Color Style in OverflowAnimations replacing the DamageTint color
+
 ## 3.8.0
 - Added Blend Modes
 - Added a live preview
