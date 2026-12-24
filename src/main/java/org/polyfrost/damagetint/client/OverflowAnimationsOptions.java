@@ -33,6 +33,8 @@ final class OverflowAnimationsOptions {
                 mirror(Property.recast(option), target);
             }
         }
+        // Loading a profile may have painted OverflowAnimations' style before the callback below was added
+        DamageTintConfig.updateOverlayColors();
     }
 
     private static void mirror(Property<Object> option, Tree target) {
