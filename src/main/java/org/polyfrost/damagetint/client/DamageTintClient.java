@@ -1,12 +1,15 @@
 package org.polyfrost.damagetint.client;
 
+import net.fabricmc.loader.api.FabricLoader;
 //? if >1.8.9 {
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.polyfrost.damagetint.client.utils.OverlayModifier;
 //?}
+import org.polyfrost.oneconfig.api.config.v1.ConfigManager;
 import org.polyfrost.oneconfig.api.event.v1.EventManager;
 import org.polyfrost.oneconfig.api.event.v1.events.FramebufferRenderEvent;
+import org.polyfrost.oneconfig.api.event.v1.events.InitializationEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +28,11 @@ public class DamageTintClient {
     public void initialize() {
         DamageTintConfig.INSTANCE.preload();
         EventManager.register(FramebufferRenderEvent.Start.class, this::onFrame);
+        if (FabricLoader.getInstance().isModLoaded("overflowanimations")) {
+            // Both configs must be loaded first, and a profile switch rebuilds them
+            EventManager.register(InitializationEvent.class, OverflowAnimationsOptions::attach);
+            ConfigManager.addProfileChangeListener(profile -> OverflowAnimationsOptions.attach());
+        }
     }
 
     private void onFrame() {
