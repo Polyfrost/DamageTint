@@ -23,6 +23,7 @@
     "mixins": [
         "mixins.damagetint.json"
     ],
+    "accessWidener": "damagetint.ct",
     "license": "LGPL-3.0-only",
     "environment": "client",
     "depends": {
@@ -30,8 +31,7 @@
         "fabricloader": ">=${loader_version}",
         "fabric-language-kotlin": "*",
         "oneconfigv1": ">=${oneconfig_version}"
-    }
-,
+    },
     "custom": {
         "modmenu": {
             "links": {

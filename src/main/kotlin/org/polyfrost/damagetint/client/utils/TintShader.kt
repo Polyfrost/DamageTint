@@ -1,9 +1,9 @@
-package org.polyfrost.damagetint.client.utils;
+package org.polyfrost.damagetint.client.utils
 
-public final class TintShader {
-    static final String VANILLA = "color.rgb = mix(overlayColor.rgb, color.rgb, overlayColor.a);";
+object TintShader {
+    private const val VANILLA = "color.rgb = mix(overlayColor.rgb, color.rgb, overlayColor.a);"
 
-    static final String PATCHED = """
+    private val PATCHED = """
             if (overlayColor.a < 1.0) {
                 vec3 dtC = color.rgb;
                 vec3 dtT = overlayColor.rgb;
@@ -24,12 +24,9 @@ public final class TintShader {
                 else if (dtM == 13) dtB = mix(2.0 * dtC * dtT, 1.0 - 2.0 * (1.0 - dtC) * (1.0 - dtT), step(0.5, dtT));
                 else if (dtM == 14) dtB = (1.0 - 2.0 * dtT) * dtC * dtC + 2.0 * dtT * dtC;
                 color.rgb = mix(clamp(dtB, 0.0, 1.0), dtC, overlayColor.a);
-            }""".replace('\n', ' ');
+            }
+    """.trimIndent().replace('\n', ' ')
 
-    private TintShader() {
-    }
-
-    public static String patch(String source) {
-        return source.contains(VANILLA) ? source.replace(VANILLA, PATCHED) : source;
-    }
+    @JvmStatic
+    fun patch(source: String): String = source.replace(VANILLA, PATCHED)
 }
