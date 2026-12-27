@@ -136,11 +136,7 @@ object DamageTintConfig : Config(
     var fadeSmoothing = 0
 
     init {
-        val oldColor = when (val old = ConfigManager.active().load(id)?.getProp("color")?.get()) {
-            null -> null
-            is PolyColor -> old
-            else -> PolyColorAdapter().deserialize(old)
-        }
+        val oldColor = readOldColor(ConfigManager.active().load(id)?.getProp("color")?.get())
 
         for (option in arrayOf(
             "enabled", "colorV2", "blendMode",
@@ -242,4 +238,16 @@ object DamageTintConfig : Config(
         overlay.`damageTint$setOverlayColors`(OverlayCoords.texels(colors))
     }
     //?}
+}
+
+// the adapter throws a different exception for each way a value can be malformed
+internal fun readOldColor(old: Any?): PolyColor? = try {
+    when (old) {
+        null -> null
+        is PolyColor -> old
+        else -> PolyColorAdapter().deserialize(old)
+    }
+} catch (e: RuntimeException) {
+    DamageTintClient.LOGGER.warn("Ignoring the malformed damage tint color from an old config: {}", old, e)
+    null
 }

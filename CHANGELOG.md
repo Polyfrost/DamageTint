@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the game crashing on startup when an old config has a malformed damage tint color
+
 ## [3.9.0] - 2026-12-24
 
 ### Added
