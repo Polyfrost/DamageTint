@@ -34,33 +34,33 @@ object DamageTintConfig : Config(
     private const val DEFAULT_BLOCK_COLOR = 0x99000000.toInt()
 
     @JvmField
-    @Switch(title = "Enable Damage Tint")
+    @Switch(title = "damagetint.config.enabled")
     var enabled = true
 
     @JvmField
-    @Color(title = "Damage Tint Color")
+    @Color(title = "damagetint.config.color")
     var colorV2 = PolyColor(DEFAULT_COLOR)
 
     @JvmField
     //? if >1.8.9 {
     @Dropdown(
-        title = "Blend Mode",
-        description = "How the tint mixes with the entity's colors. The tint color's opacity sets the strength. Shader packs draw their own tint and ignore this.",
+        title = "damagetint.config.blend_mode",
+        description = "damagetint.config.blend_mode.description",
         options = [
-            "Normal", "Additive", "Multiply", "Screen", "Subtract", "Invert", "Darken", "Lighten",
-            "Overlay", "Difference", "Exclusion", "Color Dodge", "Color Burn", "Hard Light", "Soft Light",
+            "damagetint.config.blend_mode.option.normal", "damagetint.config.blend_mode.option.additive", "damagetint.config.blend_mode.option.multiply", "damagetint.config.blend_mode.option.screen", "damagetint.config.blend_mode.option.subtract", "damagetint.config.blend_mode.option.invert", "damagetint.config.blend_mode.option.darken", "damagetint.config.blend_mode.option.lighten",
+            "damagetint.config.blend_mode.option.overlay", "damagetint.config.blend_mode.option.difference", "damagetint.config.blend_mode.option.exclusion", "damagetint.config.blend_mode.option.color_dodge", "damagetint.config.blend_mode.option.color_burn", "damagetint.config.blend_mode.option.hard_light", "damagetint.config.blend_mode.option.soft_light",
         ],
     )
     //?} else {
     /*@Dropdown(
-        title = "Blend Mode",
-        description = "How the tint mixes with the entity's colors. The tint color's opacity sets the strength. The Ender Dragon and shader packs always use Normal.",
-        options = ["Normal", "Additive", "Multiply", "Screen", "Subtract", "Invert"],
+        title = "damagetint.config.blend_mode",
+        description = "damagetint.config.blend_mode.description.legacy",
+        options = ["damagetint.config.blend_mode.option.normal", "damagetint.config.blend_mode.option.additive", "damagetint.config.blend_mode.option.multiply", "damagetint.config.blend_mode.option.screen", "damagetint.config.blend_mode.option.subtract", "damagetint.config.blend_mode.option.invert"],
     )
     *///?}
     var blendMode = 0
 
-    @Accordion(title = "Separate Colors Per Damage Type")
+    @Accordion(title = "damagetint.config.damage_type_colors")
     object DamageTypeColors {
         @JvmField
         @Include
@@ -69,69 +69,69 @@ object DamageTintConfig : Config(
         @JvmField
         //? if >1.8.9 {
         @Info(
-            title = "Colors may be inaccurate on some servers",
-            description = "Some servers do not report the damage type correctly, so hits may be tinted with the wrong color or fall back to the main damage tint color.",
+            title = "damagetint.config.damage_type_colors.warning",
+            description = "damagetint.config.damage_type_colors.warning.description",
         )
         //?} else
-        //@Info(title = "Critical and blocked hit colors follow what the server shows you")
+        //@Info(title = "damagetint.config.damage_type_colors.warning.legacy")
         var warning = ""
 
         @JvmField
-        @Color(title = "Melee Damage Color")
+        @Color(title = "damagetint.config.damage_type_colors.melee")
         var melee = PolyColor(DEFAULT_COLOR)
 
         @JvmField
-        @Color(title = "Mace Damage Color")
+        @Color(title = "damagetint.config.damage_type_colors.mace")
         var mace = PolyColor(DEFAULT_COLOR)
 
         @JvmField
-        @Color(title = "Ranged Damage Color")
+        @Color(title = "damagetint.config.damage_type_colors.ranged")
         var ranged = PolyColor(DEFAULT_COLOR)
 
         @JvmField
-        @Color(title = "Explosion Damage Color")
+        @Color(title = "damagetint.config.damage_type_colors.explosion")
         var explosion = PolyColor(DEFAULT_COLOR)
 
         @JvmField
-        @Color(title = "Magic Damage Color")
+        @Color(title = "damagetint.config.damage_type_colors.magic")
         var magic = PolyColor(DEFAULT_COLOR)
 
         @JvmField
-        @Color(title = "Critical Hit Color")
+        @Color(title = "damagetint.config.damage_type_colors.crit")
         var crit = PolyColor(DEFAULT_CRIT_COLOR)
 
         // only shown on 1.8.9
         @JvmField
-        //~ if =1.8.9 '@Include' -> '@Color(title = "Blocked Hit Color")'
+        //~ if =1.8.9 '@Include' -> '@Color(title = "damagetint.config.damage_type_colors.block")'
         @Include
         var block = PolyColor(DEFAULT_BLOCK_COLOR)
     }
 
     @JvmField
-    @Switch(title = "Fade In Damage Tint")
+    @Switch(title = "damagetint.config.fade_in")
     var fadeIn = false
 
     @JvmField
-    @Slider(title = "Fade In Duration (ticks)", min = 1f, max = 5f, step = 1f)
+    @Slider(title = "damagetint.config.fade_in_duration", min = 1f, max = 5f, step = 1f)
     var fadeInDuration = 3f
 
     @JvmField
-    @Switch(title = "Fade Out Damage Tint")
+    @Switch(title = "damagetint.config.fade_out")
     var fade = false
 
     @JvmField
-    @Slider(title = "Fade Out Duration (ticks)", description = "The tint lasts 10 ticks in total, so fading in leaves less time for this.", min = 1f, max = 10f, step = 1f)
+    @Slider(title = "damagetint.config.fade_out_duration", description = "damagetint.config.fade_out_duration.description", min = 1f, max = 10f, step = 1f)
     var fadeDuration = 10f
 
     @JvmField
-    @Switch(title = "Fade Out Dead Entities")
+    @Switch(title = "damagetint.config.fade_death")
     var fadeDeath = false
 
     @JvmField
     @Dropdown(
-        title = "Fade Smoothing",
-        description = "Per Frame changes the tint a little on every frame. Per Tick changes it in steps, 20 times a second.",
-        options = ["Per Frame", "Per Tick"],
+        title = "damagetint.config.fade_smoothing",
+        description = "damagetint.config.fade_smoothing.description",
+        options = ["damagetint.config.fade_smoothing.option.per_frame", "damagetint.config.fade_smoothing.option.per_tick"],
     )
     var fadeSmoothing = 0
 

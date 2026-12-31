@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.world.entity.LivingEntity
 import org.polyfrost.damagetint.client.utils.DamageVariant
 import org.polyfrost.damagetint.client.utils.TintFade
+import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.platform.ConfigPreview
 //? if >=26.4 {
@@ -29,7 +30,7 @@ object DamageTintPreview : ConfigPreview {
     override fun render(ctx: GuiGraphicsExtractor, width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) {
         val player = Minecraft.getInstance().player
         if (player == null) {
-            ctx.centeredText(Minecraft.getInstance().font, "Join a world to preview", width / 2, height / 2 - 4, TEXT_COLOR)
+            ctx.centeredText(Minecraft.getInstance().font, Platform.i18n().translateString("damagetint.config.preview.join_world"), width / 2, height / 2 - 4, TEXT_COLOR)
             return
         }
         flash(player) {
@@ -43,7 +44,7 @@ object DamageTintPreview : ConfigPreview {
     /*override fun render(ctx: GuiGraphics, width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) {
         val player = Minecraft.getInstance().player
         if (player == null) {
-            ctx.drawCenteredString(Minecraft.getInstance().font, "Join a world to preview", width / 2, height / 2 - 4, TEXT_COLOR)
+            ctx.drawCenteredString(Minecraft.getInstance().font, Platform.i18n().translateString("damagetint.config.preview.join_world"), width / 2, height / 2 - 4, TEXT_COLOR)
             return
         }
         flash(player) {
@@ -54,7 +55,7 @@ object DamageTintPreview : ConfigPreview {
     /*override fun render(width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) {
         val player = Minecraft.getInstance().player
         if (player == null) {
-            drawCentered("Join a world to preview", width / 2, height / 2 - 4)
+            drawCentered(Platform.i18n().translateString("damagetint.config.preview.join_world"), width / 2, height / 2 - 4)
             return
         }
         val x = width / 2
