@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Settings that do nothing because Damage Tint, Fade In or Fade Out is off are grayed out
+
 ### Fixed
 
 - Fixed the game crashing on startup when an old config has a malformed damage tint color
