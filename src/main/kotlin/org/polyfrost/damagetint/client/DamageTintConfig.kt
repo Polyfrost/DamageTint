@@ -12,6 +12,7 @@ import org.polyfrost.damagetint.client.utils.tintBlendMode
 //?}
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.ConfigManager
+import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.annotations.Accordion
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color
@@ -145,6 +146,14 @@ object DamageTintConfig : Config(
             "DamageTypeColors.crit",
         )) {
             addCallback(option, Runnable { updateOverlayColors() })
+        }
+
+        disableAllUnless("enabled")
+        addDependency("fadeInDuration", "fadeIn")
+        addDependency("fadeDuration", "fade")
+        addDependency("fadeDeath", "fade")
+        addDependency("fadeSmoothing", "Fade In or Fade Out") {
+            if (fadeIn || fade) Property.Display.SHOWN else Property.Display.DISABLED
         }
 
         //? if =1.8.9 {
